@@ -1,18 +1,62 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Hero from "@/components/Hero";
+import Auth from "@/components/Auth";
 import Dashboard from "@/components/Dashboard";
 import SymptomChecker from "@/components/SymptomChecker";
 import HealthReports from "@/components/HealthReports";
 import EmergencyPanel from "@/components/EmergencyPanel";
 import NearbyFacilities from "@/components/NearbyFacilities";
 import { Button } from "@/components/ui/button";
-import { Activity, FileText, Stethoscope, MapPin, Phone } from "lucide-react";
+import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Session } from "@supabase/supabase-js";
+import { useToast } from "@/hooks/use-toast";
 
 const Index = () => {
-  const [activeView, setActiveView] = useState<"hero" | "dashboard" | "symptoms" | "reports" | "map" | "emergency">("hero");
+  const [activeView, setActiveView] = useState<"hero" | "auth" | "dashboard" | "symptoms" | "reports" | "map" | "emergency">("hero");
+  const [session, setSession] = useState<Session | null>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, currentSession) => {
+        setSession(currentSession);
+        if (currentSession && activeView === "auth") {
+          setActiveView("dashboard");
+        }
+      }
+    );
+
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      setSession(currentSession);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setSession(null);
+    setActiveView("hero");
+    toast({
+      title: "Logged out",
+      description: "You have been successfully logged out.",
+    });
+  };
 
   if (activeView === "hero") {
-    return <Hero onGetStarted={() => setActiveView("dashboard")} />;
+    return <Hero onGetStarted={() => setActiveView(session ? "dashboard" : "auth")} />;
+  }
+
+  if (activeView === "auth") {
+    return <Auth onAuthSuccess={() => setActiveView("dashboard")} />;
+  }
+
+  // Require auth for other views
+  if (!session) {
+    return <Auth onAuthSuccess={() => setActiveView("dashboard")} />;
   }
 
   return (
@@ -67,6 +111,14 @@ const Index = () => {
               >
                 <Phone className="w-4 h-4 mr-2" />
                 Emergency
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                title="Logout"
+              >
+                <LogOut className="w-4 h-4" />
               </Button>
             </div>
           </div>

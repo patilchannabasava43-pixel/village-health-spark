@@ -1,35 +1,151 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Brain, Send, AlertCircle, CheckCircle } from "lucide-react";
+import { Brain, Send, AlertCircle, CheckCircle, Mic, MicOff, Image as ImageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const SymptomChecker = () => {
   const [symptoms, setSymptoms] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [recognition, setRecognition] = useState<any>(null);
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const { toast } = useToast();
 
-  const handleAnalyze = () => {
-    setAnalyzing(true);
-    // Simulate AI analysis
-    setTimeout(() => {
-      setResult({
-        severity: "moderate",
-        conditions: [
-          { name: "Common Cold", probability: 75, urgency: "low" },
-          { name: "Seasonal Allergy", probability: 60, urgency: "low" },
-          { name: "Viral Infection", probability: 45, urgency: "moderate" }
-        ],
-        recommendations: [
-          "Get plenty of rest",
-          "Stay hydrated",
-          "Monitor temperature",
-          "Consider seeing a doctor if symptoms worsen"
-        ]
+  useEffect(() => {
+    // Initialize speech recognition if available
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      const recognitionInstance = new SpeechRecognition();
+      recognitionInstance.continuous = false;
+      recognitionInstance.interimResults = false;
+      
+      recognitionInstance.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setSymptoms(prev => prev ? `${prev}, ${transcript}` : transcript);
+        setIsListening(false);
+      };
+
+      recognitionInstance.onerror = () => {
+        setIsListening(false);
+        toast({
+          title: "Voice input error",
+          description: "Could not capture voice. Please try again.",
+          variant: "destructive",
+        });
+      };
+
+      recognitionInstance.onend = () => {
+        setIsListening(false);
+      };
+
+      setRecognition(recognitionInstance);
+    }
+  }, []);
+
+  const toggleVoiceInput = () => {
+    if (!recognition) {
+      toast({
+        title: "Not supported",
+        description: "Voice input is not supported in your browser.",
+        variant: "destructive",
       });
+      return;
+    }
+
+    if (isListening) {
+      recognition.stop();
+      setIsListening(false);
+    } else {
+      recognition.lang = selectedLanguage === 'en' ? 'en-US' : selectedLanguage === 'hi' ? 'hi-IN' : 'en-US';
+      recognition.start();
+      setIsListening(true);
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!symptoms.trim()) {
+      toast({
+        title: "No symptoms",
+        description: "Please enter or speak your symptoms first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setAnalyzing(true);
+    setResult(null);
+
+    try {
+      // Split symptoms into array
+      const symptomsList = symptoms.split(',').map(s => s.trim()).filter(Boolean);
+
+      // Get user profile for context
+      const { data: { user } } = await supabase.auth.getUser();
+      let patientAge = null;
+      let chronicConditions = [];
+
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('age, chronic_conditions')
+          .eq('user_id', user.id)
+          .single();
+        
+        if (profile) {
+          patientAge = profile.age;
+          chronicConditions = profile.chronic_conditions || [];
+        }
+      }
+
+      // Call AI analysis edge function
+      const { data, error } = await supabase.functions.invoke('analyze-symptoms', {
+        body: {
+          symptoms: symptomsList,
+          language: selectedLanguage,
+          patientAge,
+          chronicConditions,
+        }
+      });
+
+      if (error) throw error;
+
+      setResult(data);
+
+      // Save to health records if user is logged in
+      if (user) {
+        await supabase.from('health_records').insert({
+          user_id: user.id,
+          vital_signs: {},
+          symptoms: symptomsList,
+          diagnosis: data,
+          is_emergency: data.requiresEmergency || data.severity === 'emergency',
+        });
+      }
+
+      // Store in localStorage for offline access
+      const offlineRecords = JSON.parse(localStorage.getItem('offline_health_records') || '[]');
+      offlineRecords.push({
+        timestamp: new Date().toISOString(),
+        symptoms: symptomsList,
+        diagnosis: data,
+      });
+      localStorage.setItem('offline_health_records', JSON.stringify(offlineRecords.slice(-50)));
+
+    } catch (error: any) {
+      console.error('Analysis error:', error);
+      toast({
+        title: "Analysis failed",
+        description: error.message || "Could not analyze symptoms. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setAnalyzing(false);
-    }, 2000);
+    }
   };
 
   return (
@@ -42,14 +158,42 @@ const SymptomChecker = () => {
       <Card className="p-6">
         <div className="space-y-4">
           <div>
+            <label className="text-sm font-medium mb-2 block">Language / भाषा</label>
+            <div className="flex gap-2">
+              <Button
+                variant={selectedLanguage === 'en' ? 'default' : 'outline'}
+                onClick={() => setSelectedLanguage('en')}
+                size="sm"
+              >
+                English
+              </Button>
+              <Button
+                variant={selectedLanguage === 'hi' ? 'default' : 'outline'}
+                onClick={() => setSelectedLanguage('hi')}
+                size="sm"
+              >
+                हिन्दी
+              </Button>
+            </div>
+          </div>
+
+          <div>
             <label className="text-sm font-medium mb-2 block">What are you experiencing?</label>
             <div className="flex gap-2">
               <Input
-                placeholder="e.g., fever, headache, cough..."
+                placeholder={selectedLanguage === 'hi' ? "उदा., बुखार, सिरदर्द, खांसी..." : "e.g., fever, headache, cough..."}
                 value={symptoms}
                 onChange={(e) => setSymptoms(e.target.value)}
                 className="flex-1"
               />
+              <Button 
+                onClick={toggleVoiceInput}
+                variant={isListening ? "destructive" : "outline"}
+                size="icon"
+                title="Voice input"
+              >
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </Button>
               <Button 
                 onClick={handleAnalyze}
                 disabled={!symptoms || analyzing}
@@ -60,18 +204,28 @@ const SymptomChecker = () => {
                 ) : (
                   <>
                     <Send className="w-4 h-4 mr-2" />
-                    Analyze
+                    {selectedLanguage === 'hi' ? 'विश्लेषण' : 'Analyze'}
                   </>
                 )}
               </Button>
             </div>
+            {isListening && (
+              <p className="text-sm text-primary mt-2 animate-pulse">
+                {selectedLanguage === 'hi' ? '🎤 सुन रहा है...' : '🎤 Listening...'}
+              </p>
+            )}
           </div>
 
           {/* Common Symptoms Quick Select */}
           <div>
-            <p className="text-sm font-medium mb-2">Common Symptoms:</p>
+            <p className="text-sm font-medium mb-2">
+              {selectedLanguage === 'hi' ? 'सामान्य लक्षण:' : 'Common Symptoms:'}
+            </p>
             <div className="flex flex-wrap gap-2">
-              {["Fever", "Headache", "Cough", "Sore Throat", "Fatigue", "Nausea"].map((symptom) => (
+              {(selectedLanguage === 'hi' 
+                ? ["बुखार", "सिरदर्द", "खांसी", "गले में खराश", "थकान", "मतली"]
+                : ["Fever", "Headache", "Cough", "Sore Throat", "Fatigue", "Nausea"]
+              ).map((symptom) => (
                 <Badge
                   key={symptom}
                   variant="outline"
@@ -139,8 +293,12 @@ const SymptomChecker = () => {
 
           <div className="bg-accent/10 border border-accent/20 rounded-lg p-4">
             <p className="text-sm text-muted-foreground">
-              <strong className="text-accent">Note:</strong> This is an AI-powered analysis and should not replace professional medical advice. 
-              If symptoms persist or worsen, please consult a healthcare professional.
+              <strong className="text-accent">
+                {selectedLanguage === 'hi' ? 'नोट:' : 'Note:'}
+              </strong>{' '}
+              {selectedLanguage === 'hi' 
+                ? 'यह AI-आधारित विश्लेषण है और पेशेवर चिकित्सा सलाह का विकल्प नहीं है। यदि लक्षण बने रहते हैं या बिगड़ते हैं, तो कृपया स्वास्थ्य पेशेवर से परामर्श लें।'
+                : 'This is an AI-powered analysis and should not replace professional medical advice. If symptoms persist or worsen, please consult a healthcare professional.'}
             </p>
           </div>
         </Card>

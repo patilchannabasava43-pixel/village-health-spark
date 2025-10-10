@@ -1,1 +1,9 @@
 project_id = "ovkpbxvwgxyrjhmulcbm"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://lovable.dev"]
+jwt_expiry = 3600
+
+[functions.analyze-symptoms]
+verify_jwt = false

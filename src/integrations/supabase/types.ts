@@ -14,7 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      emergency_contacts: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          phone: string
+          relationship: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          phone: string
+          relationship?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string
+          relationship?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_records: {
+        Row: {
+          created_at: string
+          diagnosis: Json | null
+          id: string
+          images: string[] | null
+          is_emergency: boolean | null
+          symptoms: string[] | null
+          synced_at: string | null
+          user_id: string
+          vital_signs: Json
+        }
+        Insert: {
+          created_at?: string
+          diagnosis?: Json | null
+          id?: string
+          images?: string[] | null
+          is_emergency?: boolean | null
+          symptoms?: string[] | null
+          synced_at?: string | null
+          user_id: string
+          vital_signs: Json
+        }
+        Update: {
+          created_at?: string
+          diagnosis?: Json | null
+          id?: string
+          images?: string[] | null
+          is_emergency?: boolean | null
+          symptoms?: string[] | null
+          synced_at?: string | null
+          user_id?: string
+          vital_signs?: Json
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          age: number | null
+          allergies: string[] | null
+          blood_group: string | null
+          chronic_conditions: string[] | null
+          created_at: string
+          full_name: string | null
+          id: string
+          language: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          age?: number | null
+          allergies?: string[] | null
+          blood_group?: string | null
+          chronic_conditions?: string[] | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          language?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          age?: number | null
+          allergies?: string[] | null
+          blood_group?: string | null
+          chronic_conditions?: string[] | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          language?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
