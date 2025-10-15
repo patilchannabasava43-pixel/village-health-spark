@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Brain, Send, AlertCircle, CheckCircle, Mic, MicOff, Image as ImageIcon } from "lucide-react";
+import { Brain, Send, AlertCircle, CheckCircle, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +14,7 @@ const SymptomChecker = () => {
   const [isListening, setIsListening] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
   const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -45,6 +46,11 @@ const SymptomChecker = () => {
 
       setRecognition(recognitionInstance);
     }
+
+    // Check for speech synthesis support
+    if (!('speechSynthesis' in window)) {
+      console.warn('Speech synthesis not supported');
+    }
   }, []);
 
   const toggleVoiceInput = () => {
@@ -64,6 +70,28 @@ const SymptomChecker = () => {
       recognition.lang = selectedLanguage === 'en' ? 'en-US' : selectedLanguage === 'hi' ? 'hi-IN' : 'en-US';
       recognition.start();
       setIsListening(true);
+    }
+  };
+
+  const speakText = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = selectedLanguage === 'hi' ? 'hi-IN' : 'en-US';
+      utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+      
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  const stopSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
     }
   };
 
@@ -115,6 +143,14 @@ const SymptomChecker = () => {
       if (error) throw error;
 
       setResult(data);
+
+      // Speak the first recommendation
+      if (data.recommendations && data.recommendations.length > 0) {
+        const spokenText = selectedLanguage === 'hi' 
+          ? `विश्लेषण पूर्ण। ${data.recommendations[0]}`
+          : `Analysis complete. ${data.recommendations[0]}`;
+        speakText(spokenText);
+      }
 
       // Save to health records if user is logged in
       if (user) {
@@ -195,6 +231,15 @@ const SymptomChecker = () => {
                 {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
               <Button 
+                onClick={isSpeaking ? stopSpeaking : () => {}}
+                variant={isSpeaking ? "destructive" : "outline"}
+                size="icon"
+                title="Voice output"
+                disabled={!result}
+              >
+                {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </Button>
+              <Button
                 onClick={handleAnalyze}
                 disabled={!symptoms || analyzing}
                 className="bg-gradient-to-r from-primary to-secondary"

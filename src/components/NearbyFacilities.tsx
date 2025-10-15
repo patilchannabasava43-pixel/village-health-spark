@@ -1,9 +1,15 @@
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Phone, Clock, Star } from "lucide-react";
+import { MapPin, Navigation, Phone, Clock, Star, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 const NearbyFacilities = () => {
+  const [userLocation, setUserLocation] = useState<{lat: number; lng: number} | null>(null);
+  const [loadingLocation, setLoadingLocation] = useState(false);
+  const { toast } = useToast();
+
   const facilities = [
     {
       name: "Government District Hospital",
@@ -12,8 +18,10 @@ const NearbyFacilities = () => {
       time: "8 min drive",
       rating: 4.2,
       services: ["Emergency", "ICU", "Surgery"],
-      phone: "+91-XXX-XXX-XXXX",
-      status: "Open 24/7"
+      phone: "+91-1234567890",
+      status: "Open 24/7",
+      lat: 28.6100,
+      lng: 77.2100
     },
     {
       name: "Community Health Center",
@@ -22,8 +30,10 @@ const NearbyFacilities = () => {
       time: "5 min drive",
       rating: 4.5,
       services: ["Primary Care", "Lab", "Pharmacy"],
-      phone: "+91-XXX-XXX-XXXX",
-      status: "Open until 8 PM"
+      phone: "+91-9876543210",
+      status: "Open until 8 PM",
+      lat: 28.6120,
+      lng: 77.2080
     },
     {
       name: "Rural Medical Center",
@@ -33,9 +43,58 @@ const NearbyFacilities = () => {
       rating: 4.0,
       services: ["Basic Care", "Vaccination", "Consultation"],
       phone: "+91-XXX-XXX-XXXX",
-      status: "Open 9 AM - 6 PM"
+      status: "Open 9 AM - 6 PM",
+      lat: 28.6139,
+      lng: 77.2090
     }
   ];
+
+  const getLocation = () => {
+    setLoadingLocation(true);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          });
+          setLoadingLocation(false);
+          toast({
+            title: "Location acquired",
+            description: "Your location has been detected successfully.",
+          });
+        },
+        (error) => {
+          setLoadingLocation(false);
+          toast({
+            title: "Location error",
+            description: "Could not get your location. Using default location.",
+            variant: "destructive",
+          });
+          // Default to a sample location if GPS fails
+          setUserLocation({ lat: 28.6139, lng: 77.2090 });
+        }
+      );
+    } else {
+      setLoadingLocation(false);
+      toast({
+        title: "GPS not supported",
+        description: "Your device doesn't support GPS.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const openGoogleMaps = (facility: any) => {
+    const destination = `${facility.lat},${facility.lng}`;
+    const origin = userLocation ? `${userLocation.lat},${userLocation.lng}` : '';
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+    window.open(url, '_blank');
+  };
+
+  const handleCall = (number: string) => {
+    window.location.href = `tel:${number}`;
+  };
 
   return (
     <div className="space-y-6">
@@ -44,9 +103,22 @@ const NearbyFacilities = () => {
           <h2 className="text-3xl font-bold mb-2">Nearby Medical Facilities</h2>
           <p className="text-muted-foreground">Find hospitals and clinics near you</p>
         </div>
-        <Button className="bg-gradient-to-r from-primary to-secondary">
-          <Navigation className="w-4 h-4 mr-2" />
-          Use GPS
+        <Button 
+          onClick={getLocation}
+          disabled={loadingLocation}
+          className="bg-gradient-to-r from-primary to-secondary"
+        >
+          {loadingLocation ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              Detecting...
+            </>
+          ) : (
+            <>
+              <Navigation className="w-4 h-4 mr-2" />
+              Use GPS
+            </>
+          )}
         </Button>
       </div>
 
@@ -100,11 +172,18 @@ const NearbyFacilities = () => {
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button className="flex-1 bg-gradient-to-r from-primary to-secondary">
+                <Button 
+                  onClick={() => openGoogleMaps(facility)}
+                  className="flex-1 bg-gradient-to-r from-primary to-secondary"
+                >
                   <Navigation className="w-4 h-4 mr-2" />
                   Get Directions
                 </Button>
-                <Button variant="outline" className="flex-1">
+                <Button 
+                  onClick={() => handleCall(facility.phone)}
+                  variant="outline" 
+                  className="flex-1"
+                >
                   <Phone className="w-4 h-4 mr-2" />
                   Call
                 </Button>

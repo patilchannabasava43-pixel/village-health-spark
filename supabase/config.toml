@@ -7,3 +7,6 @@ jwt_expiry = 3600
 
 [functions.analyze-symptoms]
 verify_jwt = false
+
+[functions.analyze-face]
+verify_jwt = false

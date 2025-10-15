@@ -5,11 +5,15 @@ import { Badge } from "@/components/ui/badge";
 
 const EmergencyPanel = () => {
   const emergencyContacts = [
-    { name: "Emergency Ambulance", number: "108", type: "ambulance" },
-    { name: "Local Hospital", number: "+91-XXX-XXX-XXXX", type: "hospital" },
-    { name: "Doctor on Call", number: "+91-XXX-XXX-XXXX", type: "doctor" },
-    { name: "Health Helpline", number: "104", type: "helpline" }
+    { name: "Emergency Ambulance", number: "108", type: "ambulance", urgent: true },
+    { name: "Local Hospital", number: "+91-1234567890", type: "hospital", urgent: false },
+    { name: "Doctor on Call", number: "+91-9876543210", type: "doctor", urgent: false },
+    { name: "Health Helpline", number: "104", type: "helpline", urgent: false }
   ];
+
+  const handleCall = (number: string) => {
+    window.location.href = `tel:${number}`;
+  };
 
   return (
     <div className="space-y-6">
@@ -41,6 +45,7 @@ const EmergencyPanel = () => {
       <div className="grid md:grid-cols-2 gap-4">
         <Button 
           size="lg" 
+          onClick={() => handleCall('108')}
           className="h-24 text-lg bg-destructive hover:bg-destructive/90"
         >
           <Ambulance className="w-8 h-8 mr-3" />
@@ -48,10 +53,11 @@ const EmergencyPanel = () => {
         </Button>
         <Button 
           size="lg" 
+          onClick={() => handleCall('+919876543210')}
           className="h-24 text-lg bg-gradient-to-r from-primary to-secondary"
         >
           <Video className="w-8 h-8 mr-3" />
-          Video Consultation
+          Call Doctor Now
         </Button>
       </div>
 
@@ -79,7 +85,10 @@ const EmergencyPanel = () => {
                     <p className="text-lg font-mono text-muted-foreground">{contact.number}</p>
                   </div>
                 </div>
-                <Button>
+                <Button 
+                  onClick={() => handleCall(contact.number)}
+                  variant={contact.urgent ? "destructive" : "default"}
+                >
                   <Phone className="w-4 h-4 mr-2" />
                   Call Now
                 </Button>

@@ -6,14 +6,15 @@ import SymptomChecker from "@/components/SymptomChecker";
 import HealthReports from "@/components/HealthReports";
 import EmergencyPanel from "@/components/EmergencyPanel";
 import NearbyFacilities from "@/components/NearbyFacilities";
+import CameraDetection from "@/components/CameraDetection";
 import { Button } from "@/components/ui/button";
-import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut } from "lucide-react";
+import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut, Camera } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
 import { useToast } from "@/hooks/use-toast";
 
 const Index = () => {
-  const [activeView, setActiveView] = useState<"hero" | "auth" | "dashboard" | "symptoms" | "reports" | "map" | "emergency">("hero");
+  const [activeView, setActiveView] = useState<"hero" | "auth" | "dashboard" | "symptoms" | "reports" | "map" | "emergency" | "camera">("hero");
   const [session, setSession] = useState<Session | null>(null);
   const { toast } = useToast();
 
@@ -105,6 +106,14 @@ const Index = () => {
                 Facilities
               </Button>
               <Button
+                variant={activeView === "camera" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveView("camera")}
+              >
+                <Camera className="w-4 h-4 mr-2" />
+                Camera
+              </Button>
+              <Button
                 variant={activeView === "emergency" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("emergency")}
@@ -131,6 +140,7 @@ const Index = () => {
         {activeView === "symptoms" && <SymptomChecker />}
         {activeView === "reports" && <HealthReports />}
         {activeView === "map" && <NearbyFacilities />}
+        {activeView === "camera" && <CameraDetection />}
         {activeView === "emergency" && <EmergencyPanel />}
       </main>
     </div>
