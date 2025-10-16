@@ -7,14 +7,16 @@ import HealthReports from "@/components/HealthReports";
 import EmergencyPanel from "@/components/EmergencyPanel";
 import NearbyFacilities from "@/components/NearbyFacilities";
 import CameraDetection from "@/components/CameraDetection";
+import VitalsInput from "@/components/VitalsInput";
+import WoundAnalysis from "@/components/WoundAnalysis";
 import { Button } from "@/components/ui/button";
-import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut, Camera } from "lucide-react";
+import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut, Camera, Heart, Image } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
 import { useToast } from "@/hooks/use-toast";
 
 const Index = () => {
-  const [activeView, setActiveView] = useState<"hero" | "auth" | "dashboard" | "symptoms" | "reports" | "map" | "emergency" | "camera">("hero");
+  const [activeView, setActiveView] = useState<"hero" | "auth" | "dashboard" | "symptoms" | "reports" | "map" | "emergency" | "camera" | "vitals" | "wound">("hero");
   const [session, setSession] = useState<Session | null>(null);
   const { toast } = useToast();
 
@@ -72,29 +74,53 @@ const Index = () => {
               </div>
               <h1 className="text-xl font-bold">HealthStation</h1>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-1 flex-wrap">
               <Button
                 variant={activeView === "dashboard" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("dashboard")}
               >
-                <Activity className="w-4 h-4 mr-2" />
+                <Activity className="w-4 h-4 mr-1" />
                 Dashboard
+              </Button>
+              <Button
+                variant={activeView === "vitals" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveView("vitals")}
+              >
+                <Heart className="w-4 h-4 mr-1" />
+                Vitals
               </Button>
               <Button
                 variant={activeView === "symptoms" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("symptoms")}
               >
-                <Stethoscope className="w-4 h-4 mr-2" />
+                <Stethoscope className="w-4 h-4 mr-1" />
                 Symptoms
+              </Button>
+              <Button
+                variant={activeView === "wound" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveView("wound")}
+              >
+                <Image className="w-4 h-4 mr-1" />
+                Wound
+              </Button>
+              <Button
+                variant={activeView === "camera" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveView("camera")}
+              >
+                <Camera className="w-4 h-4 mr-1" />
+                Face
               </Button>
               <Button
                 variant={activeView === "reports" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("reports")}
               >
-                <FileText className="w-4 h-4 mr-2" />
+                <FileText className="w-4 h-4 mr-1" />
                 Reports
               </Button>
               <Button
@@ -102,24 +128,16 @@ const Index = () => {
                 size="sm"
                 onClick={() => setActiveView("map")}
               >
-                <MapPin className="w-4 h-4 mr-2" />
-                Facilities
-              </Button>
-              <Button
-                variant={activeView === "camera" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveView("camera")}
-              >
-                <Camera className="w-4 h-4 mr-2" />
-                Camera
+                <MapPin className="w-4 h-4 mr-1" />
+                Map
               </Button>
               <Button
                 variant={activeView === "emergency" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("emergency")}
               >
-                <Phone className="w-4 h-4 mr-2" />
-                Emergency
+                <Phone className="w-4 h-4 mr-1" />
+                SOS
               </Button>
               <Button
                 variant="ghost"
@@ -137,10 +155,12 @@ const Index = () => {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         {activeView === "dashboard" && <Dashboard />}
+        {activeView === "vitals" && <VitalsInput />}
         {activeView === "symptoms" && <SymptomChecker />}
+        {activeView === "wound" && <WoundAnalysis />}
+        {activeView === "camera" && <CameraDetection />}
         {activeView === "reports" && <HealthReports />}
         {activeView === "map" && <NearbyFacilities />}
-        {activeView === "camera" && <CameraDetection />}
         {activeView === "emergency" && <EmergencyPanel />}
       </main>
     </div>

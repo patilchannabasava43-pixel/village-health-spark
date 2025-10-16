@@ -10,3 +10,9 @@ verify_jwt = false
 
 [functions.analyze-face]
 verify_jwt = false
+
+[functions.analyze-wound]
+verify_jwt = false
+
+[functions.generate-doctor-summary]
+verify_jwt = false
