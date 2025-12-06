@@ -4,46 +4,48 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Phone, Clock, Star, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const NearbyFacilities = () => {
   const [userLocation, setUserLocation] = useState<{lat: number; lng: number} | null>(null);
   const [loadingLocation, setLoadingLocation] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const facilities = [
     {
-      name: "Government District Hospital",
-      type: "Hospital",
+      name: t('hospitals'),
+      type: t('hospitals'),
       distance: "2.3 km",
-      time: "8 min drive",
+      time: "8 min",
       rating: 4.2,
-      services: ["Emergency", "ICU", "Surgery"],
+      services: [t('emergency'), "ICU", t('treatment')],
       phone: "+91-1234567890",
-      status: "Open 24/7",
+      status: "24/7",
       lat: 28.6100,
       lng: 77.2100
     },
     {
-      name: "Community Health Center",
-      type: "Clinic",
+      name: t('clinics'),
+      type: t('clinics'),
       distance: "1.5 km",
-      time: "5 min drive",
+      time: "5 min",
       rating: 4.5,
-      services: ["Primary Care", "Lab", "Pharmacy"],
+      services: [t('checkSymptoms'), t('healthReports'), t('pharmacies')],
       phone: "+91-9876543210",
-      status: "Open until 8 PM",
+      status: "9 AM - 8 PM",
       lat: 28.6120,
       lng: 77.2080
     },
     {
-      name: "Rural Medical Center",
-      type: "Health Center",
+      name: t('pharmacies'),
+      type: t('pharmacies'),
       distance: "3.8 km",
-      time: "12 min drive",
+      time: "12 min",
       rating: 4.0,
-      services: ["Basic Care", "Vaccination", "Consultation"],
+      services: [t('treatment'), t('recommendations')],
       phone: "+91-XXX-XXX-XXXX",
-      status: "Open 9 AM - 6 PM",
+      status: "9 AM - 6 PM",
       lat: 28.6139,
       lng: 77.2090
     }
@@ -60,15 +62,15 @@ const NearbyFacilities = () => {
           });
           setLoadingLocation(false);
           toast({
-            title: "Location acquired",
-            description: "Your location has been detected successfully.",
+            title: t('success'),
+            description: t('sendLocation'),
           });
         },
         (error) => {
           setLoadingLocation(false);
           toast({
-            title: "Location error",
-            description: "Could not get your location. Using default location.",
+            title: t('error'),
+            description: t('error'),
             variant: "destructive",
           });
           // Default to a sample location if GPS fails
@@ -78,8 +80,8 @@ const NearbyFacilities = () => {
     } else {
       setLoadingLocation(false);
       toast({
-        title: "GPS not supported",
-        description: "Your device doesn't support GPS.",
+        title: t('error'),
+        description: t('error'),
         variant: "destructive",
       });
     }
@@ -100,8 +102,8 @@ const NearbyFacilities = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold mb-2">Nearby Medical Facilities</h2>
-          <p className="text-muted-foreground">Find hospitals and clinics near you</p>
+          <h2 className="text-3xl font-bold mb-2">{t('nearbyFacilities')}</h2>
+          <p className="text-muted-foreground">{t('findHospital')}</p>
         </div>
         <Button 
           onClick={getLocation}
@@ -111,12 +113,12 @@ const NearbyFacilities = () => {
           {loadingLocation ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Detecting...
+              {t('loading')}
             </>
           ) : (
             <>
               <Navigation className="w-4 h-4 mr-2" />
-              Use GPS
+              GPS
             </>
           )}
         </Button>
@@ -127,8 +129,8 @@ const NearbyFacilities = () => {
         <div className="h-64 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 flex items-center justify-center border-b">
           <div className="text-center">
             <MapPin className="w-16 h-16 mx-auto mb-4 text-primary" />
-            <p className="text-sm text-muted-foreground">Interactive map will be displayed here</p>
-            <p className="text-xs text-muted-foreground mt-1">Works offline with cached maps</p>
+            <p className="text-sm text-muted-foreground">{t('map')}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t('success')}</p>
           </div>
         </div>
       </Card>
@@ -177,7 +179,7 @@ const NearbyFacilities = () => {
                   className="flex-1 bg-gradient-to-r from-primary to-secondary"
                 >
                   <Navigation className="w-4 h-4 mr-2" />
-                  Get Directions
+                  {t('getDirections')}
                 </Button>
                 <Button 
                   onClick={() => handleCall(facility.phone)}
@@ -185,7 +187,7 @@ const NearbyFacilities = () => {
                   className="flex-1"
                 >
                   <Phone className="w-4 h-4 mr-2" />
-                  Call
+                  {t('call')}
                 </Button>
               </div>
             </div>
@@ -198,9 +200,9 @@ const NearbyFacilities = () => {
         <div className="flex items-start gap-3">
           <MapPin className="w-5 h-5 text-accent mt-0.5" />
           <div className="flex-1">
-            <p className="text-sm font-medium mb-1">Offline Maps Available</p>
+            <p className="text-sm font-medium mb-1">{t('map')}</p>
             <p className="text-xs text-muted-foreground">
-              Maps and directions work even without internet connection. Last updated: Today
+              {t('success')}
             </p>
           </div>
         </div>

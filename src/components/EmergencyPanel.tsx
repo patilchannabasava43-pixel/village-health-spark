@@ -2,13 +2,16 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Phone, Ambulance, Video, MapPin, AlertTriangle, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const EmergencyPanel = () => {
+  const { t } = useLanguage();
+  
   const emergencyContacts = [
-    { name: "Emergency Ambulance", number: "108", type: "ambulance", urgent: true },
-    { name: "Local Hospital", number: "+91-1234567890", type: "hospital", urgent: false },
-    { name: "Doctor on Call", number: "+91-9876543210", type: "doctor", urgent: false },
-    { name: "Health Helpline", number: "104", type: "helpline", urgent: false }
+    { name: t('callAmbulance'), number: "108", type: "ambulance", urgent: true },
+    { name: t('hospitals'), number: "+91-1234567890", type: "hospital", urgent: false },
+    { name: t('callDoctor'), number: "+91-9876543210", type: "doctor", urgent: false },
+    { name: t('emergencyContact'), number: "104", type: "helpline", urgent: false }
   ];
 
   const handleCall = (number: string) => {
@@ -20,9 +23,9 @@ const EmergencyPanel = () => {
       <div>
         <h2 className="text-3xl font-bold mb-2 text-destructive flex items-center gap-2">
           <AlertTriangle className="w-8 h-8" />
-          Emergency Services
+          {t('emergencyServices')}
         </h2>
-        <p className="text-muted-foreground">Quick access to emergency medical help</p>
+        <p className="text-muted-foreground">{t('emergency')}</p>
       </div>
 
       {/* Emergency Alert */}
@@ -30,12 +33,11 @@ const EmergencyPanel = () => {
         <div className="flex items-start gap-4">
           <AlertTriangle className="w-8 h-8 text-destructive" />
           <div className="flex-1">
-            <h3 className="text-lg font-semibold mb-2">In Case of Emergency</h3>
+            <h3 className="text-lg font-semibold mb-2">{t('emergency')}</h3>
             <ul className="space-y-1 text-sm text-muted-foreground">
-              <li>• Call emergency services immediately for life-threatening situations</li>
-              <li>• Stay calm and provide clear information about the emergency</li>
-              <li>• Share your exact location using the map below</li>
-              <li>• Follow the operator's instructions carefully</li>
+              <li>• {t('callAmbulance')}</li>
+              <li>• {t('sendLocation')}</li>
+              <li>• {t('callDoctor')}</li>
             </ul>
           </div>
         </div>
@@ -49,7 +51,7 @@ const EmergencyPanel = () => {
           className="h-24 text-lg bg-destructive hover:bg-destructive/90"
         >
           <Ambulance className="w-8 h-8 mr-3" />
-          Call Ambulance (108)
+          {t('callAmbulance')} (108)
         </Button>
         <Button 
           size="lg" 
@@ -57,13 +59,13 @@ const EmergencyPanel = () => {
           className="h-24 text-lg bg-gradient-to-r from-primary to-secondary"
         >
           <Video className="w-8 h-8 mr-3" />
-          Call Doctor Now
+          {t('callDoctor')}
         </Button>
       </div>
 
       {/* Emergency Contacts */}
       <div>
-        <h3 className="text-xl font-semibold mb-4">Emergency Contacts</h3>
+        <h3 className="text-xl font-semibold mb-4">{t('emergencyContact')}</h3>
         <div className="grid gap-4">
           {emergencyContacts.map((contact, index) => (
             <Card key={index} className="p-4 hover:shadow-card transition-shadow">
@@ -90,7 +92,7 @@ const EmergencyPanel = () => {
                   variant={contact.urgent ? "destructive" : "default"}
                 >
                   <Phone className="w-4 h-4 mr-2" />
-                  Call Now
+                  {t('call')}
                 </Button>
               </div>
             </Card>
@@ -105,13 +107,13 @@ const EmergencyPanel = () => {
             <MapPin className="w-6 h-6" />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold mb-2">Your Current Location</h3>
+            <h3 className="text-lg font-semibold mb-2">{t('sendLocation')}</h3>
             <p className="text-sm text-muted-foreground mb-3">
-              Detected location for emergency response
+              {t('nearbyFacilities')}
             </p>
             <div className="flex items-center gap-2">
-              <Badge variant="secondary">GPS Active</Badge>
-              <Badge variant="outline">Offline Mode Ready</Badge>
+              <Badge variant="secondary">GPS</Badge>
+              <Badge variant="outline">{t('success')}</Badge>
             </div>
           </div>
         </div>
@@ -119,12 +121,12 @@ const EmergencyPanel = () => {
 
       {/* Recent Emergency Activity */}
       <div>
-        <h3 className="text-xl font-semibold mb-4">Recent Activity</h3>
+        <h3 className="text-xl font-semibold mb-4">{t('recentActivity')}</h3>
         <Card className="p-4">
           <div className="flex items-center justify-center py-8 text-muted-foreground">
             <div className="text-center">
               <Clock className="w-12 h-12 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">No recent emergency calls</p>
+              <p className="text-sm">{t('noRecords')}</p>
             </div>
           </div>
         </Card>
