@@ -23,11 +23,6 @@ const IndexContent = () => {
   const { toast } = useToast();
   const { t, isLanguageSelected, setIsLanguageSelected } = useLanguage();
 
-  // Show language selector first
-  if (!isLanguageSelected) {
-    return <LanguageSelector />;
-  }
-
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -45,7 +40,12 @@ const IndexContent = () => {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [activeView]);
+
+  // Show language selector first - AFTER all hooks
+  if (!isLanguageSelected) {
+    return <LanguageSelector />;
+  }
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
