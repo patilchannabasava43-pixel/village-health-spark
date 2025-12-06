@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Activity, Mail, Lock, User, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AuthProps {
   onAuthSuccess: () => void;
@@ -18,6 +19,7 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     // Check if already logged in
@@ -42,8 +44,8 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
         if (error) throw error;
 
         toast({
-          title: "Welcome back!",
-          description: "Successfully logged in.",
+          title: t('welcomeBack') + "!",
+          description: t('success'),
         });
         onAuthSuccess();
       } else {
@@ -62,14 +64,14 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
         if (signUpError) throw signUpError;
 
         toast({
-          title: "Account created!",
-          description: "You can now log in to access the health station.",
+          title: t('success') + "!",
+          description: t('login'),
         });
         setIsLogin(true);
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t('error'),
         description: error.message,
         variant: "destructive",
       });
@@ -85,9 +87,9 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
           <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
             <Activity className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl font-bold">HealthStation</h1>
+          <h1 className="text-3xl font-bold">{t('appName')}</h1>
           <p className="text-muted-foreground">
-            {isLogin ? "Welcome back" : "Create your account"}
+            {isLogin ? t('welcomeBack') : t('signup')}
           </p>
         </div>
 
@@ -95,12 +97,12 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
           {!isLogin && (
             <>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Full Name</label>
+                <label className="text-sm font-medium">{t('login')}</label>
                 <div className="relative">
                   <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="text"
-                    placeholder="Enter your name"
+                    placeholder={t('login')}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="pl-10"
@@ -109,12 +111,12 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Phone</label>
+                <label className="text-sm font-medium">{t('call')}</label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="tel"
-                    placeholder="Enter phone number"
+                    placeholder={t('call')}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="pl-10"
@@ -125,12 +127,12 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
           )}
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Email</label>
+            <label className="text-sm font-medium">{t('email')}</label>
             <div className="relative">
               <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t('email')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="pl-10"
@@ -140,12 +142,12 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Password</label>
+            <label className="text-sm font-medium">{t('password')}</label>
             <div className="relative">
               <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 type="password"
-                placeholder="Enter your password"
+                placeholder={t('password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="pl-10"
@@ -159,7 +161,7 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
             className="w-full bg-gradient-to-r from-primary to-secondary"
             disabled={loading}
           >
-            {loading ? "Please wait..." : isLogin ? "Sign In" : "Sign Up"}
+            {loading ? t('loading') : isLogin ? t('login') : t('signup')}
           </Button>
         </form>
 
@@ -169,7 +171,7 @@ const Auth = ({ onAuthSuccess }: AuthProps) => {
             onClick={() => setIsLogin(!isLogin)}
             className="text-sm text-primary hover:underline"
           >
-            {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+            {isLogin ? t('signup') : t('login')}
           </button>
         </div>
       </Card>

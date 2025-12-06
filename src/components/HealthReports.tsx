@@ -5,12 +5,14 @@ import { FileText, Download, Calendar, TrendingUp, Heart, Activity, Share2, File
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const HealthReports = () => {
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [doctorSummary, setDoctorSummary] = useState<any>(null);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     loadReports();
@@ -68,27 +70,27 @@ const HealthReports = () => {
       setDoctorSummary(data);
 
       toast({
-        title: "Summary Generated",
-        description: "Doctor's report summary is ready",
+        title: t('success'),
+        description: t('generateReport'),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to generate summary",
+        title: t('error'),
+        description: error.message || t('error'),
         variant: "destructive",
       });
     }
   };
 
   const shareReport = async (report: any) => {
-    const reportText = `Health Report - ${new Date(report.created_at).toLocaleDateString()}
-Vitals: BP: ${report.vital_signs?.bp || 'N/A'}, HR: ${report.vital_signs?.hr || 'N/A'} bpm, SpO₂: ${report.vital_signs?.spo2 || 'N/A'}%, Temp: ${report.vital_signs?.temp || 'N/A'}°C
-${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
+    const reportText = `${t('healthReports')} - ${new Date(report.created_at).toLocaleDateString()}
+${t('vitals')}: ${t('bloodPressure')}: ${report.vital_signs?.bp || 'N/A'}, ${t('heartRate')}: ${report.vital_signs?.hr || 'N/A'} ${t('bpm')}, ${t('oxygenLevel')}: ${report.vital_signs?.spo2 || 'N/A'}%, ${t('temperature')}: ${report.vital_signs?.temp || 'N/A'}°C
+${report.symptoms ? `${t('symptoms')}: ${report.symptoms.join(', ')}` : ''}`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Health Report',
+          title: t('healthReports'),
           text: reportText,
         });
       } catch (error) {
@@ -97,8 +99,8 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
     } else {
       navigator.clipboard.writeText(reportText);
       toast({
-        title: "Copied to Clipboard",
-        description: "Report copied. You can now share it.",
+        title: t('success'),
+        description: t('shareReport'),
       });
     }
   };
@@ -118,24 +120,24 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
   };
 
   if (loading) {
-    return <div className="text-center py-12">Loading reports...</div>;
+    return <div className="text-center py-12">{t('loading')}</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold mb-2">Health Reports</h2>
-          <p className="text-muted-foreground">View, share, and download your medical history</p>
+          <h2 className="text-3xl font-bold mb-2">{t('healthReports')}</h2>
+          <p className="text-muted-foreground">{t('previousRecords')}</p>
         </div>
         <div className="flex gap-2">
           <Button onClick={generateDoctorSummary} variant="outline">
             <FileSpreadsheet className="w-4 h-4 mr-2" />
-            Doctor Summary
+            {t('generateReport')}
           </Button>
           <Button onClick={exportAllReports} className="bg-gradient-to-r from-primary to-secondary">
             <Download className="w-4 h-4 mr-2" />
-            Export All
+            {t('downloadReport')}
           </Button>
         </div>
       </div>
@@ -144,16 +146,16 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
         <Card className="p-6 bg-primary/5 border-primary/20">
           <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
             <FileSpreadsheet className="w-6 h-6 text-primary" />
-            AI-Generated Doctor Summary
+            {t('recommendations')}
           </h3>
           <div className="space-y-3 text-sm">
             <div>
-              <strong>Summary:</strong>
+              <strong>{t('diagnosis')}:</strong>
               <p className="mt-1 text-muted-foreground">{doctorSummary.summary}</p>
             </div>
             {doctorSummary.keyFindings && (
               <div>
-                <strong>Key Findings:</strong>
+                <strong>{t('recommendations')}:</strong>
                 <ul className="mt-1 space-y-1">
                   {doctorSummary.keyFindings.map((f: string, i: number) => (
                     <li key={i} className="text-muted-foreground">• {f}</li>
@@ -180,7 +182,7 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
             </div>
             <div>
               <p className="text-2xl font-bold">{reports.length}</p>
-              <p className="text-sm text-muted-foreground">Total Reports</p>
+              <p className="text-sm text-muted-foreground">{t('healthReports')}</p>
             </div>
           </div>
         </Card>
@@ -193,7 +195,7 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
               <p className="text-2xl font-bold">
                 {reports.filter(r => !r.is_emergency).length > 0 ? '85%' : 'N/A'}
               </p>
-              <p className="text-sm text-muted-foreground">Health Score</p>
+              <p className="text-sm text-muted-foreground">{t('healthOverview')}</p>
             </div>
           </div>
         </Card>
@@ -208,7 +210,7 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
                   Math.ceil((new Date().getTime() - new Date(reports[reports.length - 1].created_at).getTime()) / (1000 * 60 * 60 * 24)) 
                   : 0}
               </p>
-              <p className="text-sm text-muted-foreground">Days Tracked</p>
+              <p className="text-sm text-muted-foreground">{t('recentActivity')}</p>
             </div>
           </div>
         </Card>
@@ -219,9 +221,9 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
         {reports.length === 0 ? (
           <Card className="p-12 text-center">
             <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="font-semibold mb-2">No Reports Yet</h3>
+            <h3 className="font-semibold mb-2">{t('noRecords')}</h3>
             <p className="text-sm text-muted-foreground">
-              Start recording your health data to see reports here
+              {t('recordVitals')}
             </p>
           </Card>
         ) : (
@@ -234,8 +236,8 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold">Health Record</h3>
-                      {report.is_emergency && <Badge variant="destructive">Emergency</Badge>}
+                      <h3 className="font-semibold">{t('healthReports')}</h3>
+                      {report.is_emergency && <Badge variant="destructive">{t('emergency')}</Badge>}
                     </div>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                       <Calendar className="w-4 h-4" />
@@ -250,16 +252,16 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
                     
                     {report.vital_signs && Object.keys(report.vital_signs).length > 0 && (
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
-                        {report.vital_signs.bp && <VitalDisplay icon={<Activity />} label="BP" value={report.vital_signs.bp} />}
-                        {report.vital_signs.hr && <VitalDisplay icon={<Heart />} label="HR" value={`${report.vital_signs.hr} bpm`} />}
-                        {report.vital_signs.spo2 && <VitalDisplay icon={<Activity />} label="SpO₂" value={`${report.vital_signs.spo2}%`} />}
-                        {report.vital_signs.temp && <VitalDisplay icon={<Activity />} label="Temp" value={`${report.vital_signs.temp}°C`} />}
+                        {report.vital_signs.bp && <VitalDisplay icon={<Activity />} label={t('bloodPressure')} value={report.vital_signs.bp} />}
+                        {report.vital_signs.hr && <VitalDisplay icon={<Heart />} label={t('heartRate')} value={`${report.vital_signs.hr} ${t('bpm')}`} />}
+                        {report.vital_signs.spo2 && <VitalDisplay icon={<Activity />} label={t('oxygenLevel')} value={`${report.vital_signs.spo2}%`} />}
+                        {report.vital_signs.temp && <VitalDisplay icon={<Activity />} label={t('temperature')} value={`${report.vital_signs.temp}°C`} />}
                       </div>
                     )}
                     
                     {report.symptoms && report.symptoms.length > 0 && (
                       <p className="text-sm text-muted-foreground">
-                        <strong>Symptoms:</strong> {report.symptoms.join(', ')}
+                        <strong>{t('symptoms')}:</strong> {report.symptoms.join(', ')}
                       </p>
                     )}
                   </div>
@@ -267,7 +269,7 @@ ${report.symptoms ? `Symptoms: ${report.symptoms.join(', ')}` : ''}`;
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={() => shareReport(report)}>
                     <Share2 className="w-4 h-4 mr-2" />
-                    Share
+                    {t('shareReport')}
                   </Button>
                 </div>
               </div>

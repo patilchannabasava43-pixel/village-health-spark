@@ -7,6 +7,7 @@ import { Heart, Thermometer, Activity, Droplet, Save, AlertCircle, Stethoscope }
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const VitalsInput = () => {
   const [vitals, setVitals] = useState({
@@ -18,21 +19,22 @@ const VitalsInput = () => {
   });
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const analyzeVitals = () => {
     const alerts = [];
     
     if (parseInt(vitals.systolic) > 140 || parseInt(vitals.diastolic) > 90) {
-      alerts.push({ type: "danger", message: "High Blood Pressure detected" });
+      alerts.push({ type: "danger", message: t('abnormalAlert') + ": " + t('bloodPressure') });
     }
     if (parseInt(vitals.heartRate) > 100 || parseInt(vitals.heartRate) < 60) {
-      alerts.push({ type: "warning", message: "Abnormal Heart Rate" });
+      alerts.push({ type: "warning", message: t('abnormalAlert') + ": " + t('heartRate') });
     }
     if (parseInt(vitals.spo2) < 95) {
-      alerts.push({ type: "danger", message: "Low Oxygen Saturation" });
+      alerts.push({ type: "danger", message: t('abnormalAlert') + ": " + t('oxygenLevel') });
     }
     if (parseFloat(vitals.temperature) > 37.5) {
-      alerts.push({ type: "warning", message: "Elevated Temperature" });
+      alerts.push({ type: "warning", message: t('abnormalAlert') + ": " + t('temperature') });
     }
     
     return alerts;
@@ -41,8 +43,8 @@ const VitalsInput = () => {
   const handleSave = async () => {
     if (!vitals.systolic || !vitals.diastolic || !vitals.heartRate || !vitals.spo2 || !vitals.temperature) {
       toast({
-        title: "Incomplete Data",
-        description: "Please fill in all vital signs",
+        title: t('error'),
+        description: t('enterVitals'),
         variant: "destructive",
       });
       return;
@@ -76,14 +78,14 @@ const VitalsInput = () => {
       }
 
       toast({
-        title: alerts.length > 0 ? "⚠️ Vitals Recorded with Alerts" : "✓ Vitals Saved Successfully",
-        description: alerts.length > 0 ? alerts[0].message : "Your health data has been recorded",
+        title: alerts.length > 0 ? "⚠️ " + t('vitalsRecorded') : "✓ " + t('vitalsRecorded'),
+        description: alerts.length > 0 ? alerts[0].message : t('success'),
       });
 
       if (alerts.some(a => a.type === "danger")) {
         toast({
-          title: "🚨 Emergency Alert",
-          description: "Abnormal vitals detected. Consider seeking immediate medical attention.",
+          title: "🚨 " + t('emergency'),
+          description: t('abnormalAlert'),
           variant: "destructive",
         });
       }
@@ -97,8 +99,8 @@ const VitalsInput = () => {
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to save vitals",
+        title: t('error'),
+        description: error.message || t('error'),
         variant: "destructive",
       });
     }
@@ -111,8 +113,8 @@ const VitalsInput = () => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h2 className="text-3xl font-bold mb-2">Manual Vitals Input</h2>
-        <p className="text-muted-foreground">Enter your health measurements manually</p>
+        <h2 className="text-3xl font-bold mb-2">{t('enterVitals')}</h2>
+        <p className="text-muted-foreground">{t('recordVitals')}</p>
       </div>
 
       {alerts.length > 0 && (
@@ -120,7 +122,7 @@ const VitalsInput = () => {
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-destructive mt-0.5" />
             <div>
-              <h4 className="font-semibold text-destructive mb-2">Health Alerts</h4>
+              <h4 className="font-semibold text-destructive mb-2">{t('abnormalAlert')}</h4>
               <ul className="space-y-1">
                 {alerts.map((alert, idx) => (
                   <li key={idx} className="text-sm text-muted-foreground">
@@ -141,11 +143,11 @@ const VitalsInput = () => {
               <div className="p-2 rounded-lg bg-primary/10 text-primary">
                 <Activity className="w-5 h-5" />
               </div>
-              <Label className="text-base font-semibold">Blood Pressure</Label>
+              <Label className="text-base font-semibold">{t('bloodPressure')}</Label>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="systolic" className="text-sm text-muted-foreground">Systolic</Label>
+                <Label htmlFor="systolic" className="text-sm text-muted-foreground">{t('systolic')}</Label>
                 <Input
                   id="systolic"
                   type="number"
@@ -157,7 +159,7 @@ const VitalsInput = () => {
                 <span className="text-xs text-muted-foreground">mmHg</span>
               </div>
               <div>
-                <Label htmlFor="diastolic" className="text-sm text-muted-foreground">Diastolic</Label>
+                <Label htmlFor="diastolic" className="text-sm text-muted-foreground">{t('diastolic')}</Label>
                 <Input
                   id="diastolic"
                   type="number"
@@ -177,7 +179,7 @@ const VitalsInput = () => {
               <div className="p-2 rounded-lg bg-destructive/10 text-destructive">
                 <Heart className="w-5 h-5" />
               </div>
-              <Label className="text-base font-semibold">Heart Rate</Label>
+              <Label className="text-base font-semibold">{t('heartRate')}</Label>
             </div>
             <Input
               type="number"
@@ -185,7 +187,7 @@ const VitalsInput = () => {
               value={vitals.heartRate}
               onChange={(e) => setVitals({ ...vitals, heartRate: e.target.value })}
             />
-            <span className="text-xs text-muted-foreground">beats per minute (bpm)</span>
+            <span className="text-xs text-muted-foreground">{t('bpm')}</span>
           </div>
 
           {/* SpO2 */}
@@ -194,7 +196,7 @@ const VitalsInput = () => {
               <div className="p-2 rounded-lg bg-secondary/10 text-secondary">
                 <Droplet className="w-5 h-5" />
               </div>
-              <Label className="text-base font-semibold">Oxygen Saturation (SpO₂)</Label>
+              <Label className="text-base font-semibold">{t('oxygenLevel')} (SpO₂)</Label>
             </div>
             <Input
               type="number"
@@ -203,7 +205,7 @@ const VitalsInput = () => {
               onChange={(e) => setVitals({ ...vitals, spo2: e.target.value })}
               max="100"
             />
-            <span className="text-xs text-muted-foreground">percentage (%)</span>
+            <span className="text-xs text-muted-foreground">%</span>
           </div>
 
           {/* Temperature */}
@@ -212,7 +214,7 @@ const VitalsInput = () => {
               <div className="p-2 rounded-lg bg-accent/10 text-accent">
                 <Thermometer className="w-5 h-5" />
               </div>
-              <Label className="text-base font-semibold">Body Temperature</Label>
+              <Label className="text-base font-semibold">{t('temperature')}</Label>
             </div>
             <Input
               type="number"
@@ -221,7 +223,7 @@ const VitalsInput = () => {
               value={vitals.temperature}
               onChange={(e) => setVitals({ ...vitals, temperature: e.target.value })}
             />
-            <span className="text-xs text-muted-foreground">degrees Celsius (°C)</span>
+            <span className="text-xs text-muted-foreground">°C</span>
           </div>
 
           <Button 
@@ -233,12 +235,12 @@ const VitalsInput = () => {
             {saving ? (
               <>
                 <Stethoscope className="w-5 h-5 mr-2 animate-pulse" />
-                Analyzing & Saving...
+                {t('analyzing')}
               </>
             ) : (
               <>
                 <Save className="w-5 h-5 mr-2" />
-                Save Vitals
+                {t('saveVitals')}
               </>
             )}
           </Button>
@@ -249,23 +251,23 @@ const VitalsInput = () => {
       <Card className="p-4 bg-muted/50">
         <h4 className="font-semibold mb-3 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-primary" />
-          Normal Ranges Reference
+          {t('recommendations')}
         </h4>
         <div className="grid md:grid-cols-2 gap-3 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Blood Pressure:</span>
+            <span className="text-muted-foreground">{t('bloodPressure')}:</span>
             <Badge variant="outline">90-120 / 60-80 mmHg</Badge>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Heart Rate:</span>
-            <Badge variant="outline">60-100 bpm</Badge>
+            <span className="text-muted-foreground">{t('heartRate')}:</span>
+            <Badge variant="outline">60-100 {t('bpm')}</Badge>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">SpO₂:</span>
+            <span className="text-muted-foreground">{t('oxygenLevel')}:</span>
             <Badge variant="outline">&gt;95%</Badge>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Temperature:</span>
+            <span className="text-muted-foreground">{t('temperature')}:</span>
             <Badge variant="outline">36.1-37.2°C</Badge>
           </div>
         </div>

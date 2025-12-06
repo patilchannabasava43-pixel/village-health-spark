@@ -1,29 +1,32 @@
 import { Card } from "@/components/ui/card";
 import { Heart, Thermometer, Activity, Droplet, Brain, TrendingUp } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Dashboard = () => {
+  const { t } = useLanguage();
+  
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold mb-2">Health Dashboard</h2>
-        <p className="text-muted-foreground">Real-time vital signs monitoring</p>
+        <h2 className="text-3xl font-bold mb-2">{t('healthOverview')}</h2>
+        <p className="text-muted-foreground">{t('recentActivity')}</p>
       </div>
 
       {/* Vital Signs Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         <VitalSignCard
           icon={<Heart className="w-6 h-6" />}
-          label="Heart Rate"
+          label={t('heartRate')}
           value="72"
-          unit="bpm"
+          unit={t('bpm')}
           status="normal"
           gradient="from-red-500 to-pink-500"
           range="60-100 bpm"
         />
         <VitalSignCard
           icon={<Activity className="w-6 h-6" />}
-          label="Blood Pressure"
+          label={t('bloodPressure')}
           value="120/80"
           unit="mmHg"
           status="normal"
@@ -32,7 +35,7 @@ const Dashboard = () => {
         />
         <VitalSignCard
           icon={<Droplet className="w-6 h-6" />}
-          label="SpO₂ Level"
+          label={t('oxygenLevel')}
           value="98"
           unit="%"
           status="normal"
@@ -41,7 +44,7 @@ const Dashboard = () => {
         />
         <VitalSignCard
           icon={<Thermometer className="w-6 h-6" />}
-          label="Temperature"
+          label={t('temperature')}
           value="36.8"
           unit="°C"
           status="normal"
@@ -50,21 +53,21 @@ const Dashboard = () => {
         />
         <VitalSignCard
           icon={<Brain className="w-6 h-6" />}
-          label="Stress Level"
-          value="Low"
+          label={t('severity')}
+          value={t('success')}
           unit=""
           status="normal"
           gradient="from-purple-500 to-pink-500"
-          range="Monitor daily"
+          range={t('recentActivity')}
         />
         <VitalSignCard
           icon={<TrendingUp className="w-6 h-6" />}
-          label="Health Score"
+          label={t('diagnosis')}
           value="85"
           unit="/100"
           status="good"
           gradient="from-green-500 to-emerald-500"
-          range="Track progress"
+          range={t('recommendations')}
         />
       </div>
 
@@ -75,14 +78,14 @@ const Dashboard = () => {
             <Brain className="w-6 h-6" />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold mb-2">AI Health Insights</h3>
+            <h3 className="text-lg font-semibold mb-2">{t('recommendations')}</h3>
             <p className="text-sm text-muted-foreground mb-3">
-              Your vital signs are within normal ranges. Keep maintaining a healthy lifestyle with regular exercise and balanced nutrition.
+              {t('vitalsRecorded')}
             </p>
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Overall Health</span>
-                <span className="font-medium text-secondary">Excellent</span>
+                <span className="text-muted-foreground">{t('healthOverview')}</span>
+                <span className="font-medium text-secondary">{t('success')}</span>
               </div>
               <Progress value={85} className="h-2" />
             </div>
@@ -95,22 +98,22 @@ const Dashboard = () => {
         <Card className="p-4 hover:shadow-card transition-shadow cursor-pointer border-primary/20 hover:border-primary/40">
           <div className="text-center space-y-2">
             <Activity className="w-8 h-8 mx-auto text-primary" />
-            <h4 className="font-semibold">New Check-up</h4>
-            <p className="text-xs text-muted-foreground">Start vital signs measurement</p>
+            <h4 className="font-semibold">{t('recordVitals')}</h4>
+            <p className="text-xs text-muted-foreground">{t('enterVitals')}</p>
           </div>
         </Card>
         <Card className="p-4 hover:shadow-card transition-shadow cursor-pointer border-secondary/20 hover:border-secondary/40">
           <div className="text-center space-y-2">
             <Brain className="w-8 h-8 mx-auto text-secondary" />
-            <h4 className="font-semibold">AI Analysis</h4>
-            <p className="text-xs text-muted-foreground">Get health recommendations</p>
+            <h4 className="font-semibold">{t('checkSymptoms')}</h4>
+            <p className="text-xs text-muted-foreground">{t('analyzeSymptoms')}</p>
           </div>
         </Card>
         <Card className="p-4 hover:shadow-card transition-shadow cursor-pointer border-accent/20 hover:border-accent/40">
           <div className="text-center space-y-2">
             <TrendingUp className="w-8 h-8 mx-auto text-accent" />
-            <h4 className="font-semibold">View Trends</h4>
-            <p className="text-xs text-muted-foreground">Track your health over time</p>
+            <h4 className="font-semibold">{t('healthReports')}</h4>
+            <p className="text-xs text-muted-foreground">{t('previousRecords')}</p>
           </div>
         </Card>
       </div>

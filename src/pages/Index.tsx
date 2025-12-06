@@ -52,9 +52,13 @@ const IndexContent = () => {
     setSession(null);
     setActiveView("hero");
     toast({
-      title: "Logged out",
-      description: "You have been successfully logged out.",
+      title: t('logout'),
+      description: t('success'),
     });
+  };
+
+  const handleChangeLanguage = () => {
+    setIsLanguageSelected(false);
   };
 
   if (activeView === "hero") {
@@ -80,7 +84,7 @@ const IndexContent = () => {
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
                 <Activity className="w-6 h-6 text-white" />
               </div>
-              <h1 className="text-xl font-bold">HealthStation</h1>
+              <h1 className="text-xl font-bold">{t('appName')}</h1>
             </div>
             <div className="flex gap-1 flex-wrap">
               <Button
@@ -89,7 +93,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("dashboard")}
               >
                 <Activity className="w-4 h-4 mr-1" />
-                Dashboard
+                {t('dashboard')}
               </Button>
               <Button
                 variant={activeView === "vitals" ? "default" : "ghost"}
@@ -97,7 +101,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("vitals")}
               >
                 <Heart className="w-4 h-4 mr-1" />
-                Vitals
+                {t('vitals')}
               </Button>
               <Button
                 variant={activeView === "symptoms" ? "default" : "ghost"}
@@ -105,7 +109,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("symptoms")}
               >
                 <Stethoscope className="w-4 h-4 mr-1" />
-                Symptoms
+                {t('symptoms')}
               </Button>
               <Button
                 variant={activeView === "wound" ? "default" : "ghost"}
@@ -113,7 +117,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("wound")}
               >
                 <Image className="w-4 h-4 mr-1" />
-                Wound
+                {t('wound')}
               </Button>
               <Button
                 variant={activeView === "camera" ? "default" : "ghost"}
@@ -121,7 +125,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("camera")}
               >
                 <Camera className="w-4 h-4 mr-1" />
-                Face
+                {t('face')}
               </Button>
               <Button
                 variant={activeView === "reports" ? "default" : "ghost"}
@@ -129,7 +133,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("reports")}
               >
                 <FileText className="w-4 h-4 mr-1" />
-                Reports
+                {t('reports')}
               </Button>
               <Button
                 variant={activeView === "map" ? "default" : "ghost"}
@@ -137,7 +141,7 @@ const IndexContent = () => {
                 onClick={() => setActiveView("map")}
               >
                 <MapPin className="w-4 h-4 mr-1" />
-                Map
+                {t('map')}
               </Button>
               <Button
                 variant={activeView === "emergency" ? "secondary" : "ghost"}
@@ -145,13 +149,21 @@ const IndexContent = () => {
                 onClick={() => setActiveView("emergency")}
               >
                 <Phone className="w-4 h-4 mr-1" />
-                SOS
+                {t('sos')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleChangeLanguage}
+                title={t('selectLanguage')}
+              >
+                <Globe className="w-4 h-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                title="Logout"
+                title={t('logout')}
               >
                 <LogOut className="w-4 h-4" />
               </Button>
