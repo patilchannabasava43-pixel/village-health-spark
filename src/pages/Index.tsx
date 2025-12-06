@@ -9,16 +9,24 @@ import NearbyFacilities from "@/components/NearbyFacilities";
 import CameraDetection from "@/components/CameraDetection";
 import VitalsInput from "@/components/VitalsInput";
 import WoundAnalysis from "@/components/WoundAnalysis";
+import LanguageSelector from "@/components/LanguageSelector";
 import { Button } from "@/components/ui/button";
-import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut, Camera, Heart, Image } from "lucide-react";
+import { Activity, FileText, Stethoscope, MapPin, Phone, LogOut, Camera, Heart, Image, Globe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
 import { useToast } from "@/hooks/use-toast";
+import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 
-const Index = () => {
+const IndexContent = () => {
   const [activeView, setActiveView] = useState<"hero" | "auth" | "dashboard" | "symptoms" | "reports" | "map" | "emergency" | "camera" | "vitals" | "wound">("hero");
   const [session, setSession] = useState<Session | null>(null);
   const { toast } = useToast();
+  const { t, isLanguageSelected, setIsLanguageSelected } = useLanguage();
+
+  // Show language selector first
+  if (!isLanguageSelected) {
+    return <LanguageSelector />;
+  }
 
   useEffect(() => {
     // Set up auth state listener
@@ -166,5 +174,11 @@ const Index = () => {
     </div>
   );
 };
+
+const Index = () => (
+  <LanguageProvider>
+    <IndexContent />
+  </LanguageProvider>
+);
 
 export default Index;
