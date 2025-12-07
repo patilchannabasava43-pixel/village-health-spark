@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Activity, Heart, Brain, MapPin, Sun, Smartphone } from "lucide-react";
+import { Activity, Heart, Brain, MapPin, Sun, Smartphone, Shield, Bell, Globe, Zap } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface HeroProps {
@@ -9,11 +9,19 @@ interface HeroProps {
 const Hero = ({ onGetStarted }: HeroProps) => {
   const { t } = useLanguage();
   
+  const coreFeatures = [
+    { icon: <Shield className="w-4 h-4" />, text: t('earlyRiskDetection') || "Early risk detection through AI analysis" },
+    { icon: <Brain className="w-4 h-4" />, text: t('distressPrediction') || "Distress prediction & health monitoring" },
+    { icon: <Zap className="w-4 h-4" />, text: t('personalizedAdvice') || "Personalized health advice & recommendations" },
+    { icon: <Bell className="w-4 h-4" />, text: t('smartAlerts') || "Smart alerts for critical health conditions" },
+    { icon: <Globe className="w-4 h-4" />, text: t('multilingualSupport') || "Multilingual support in 12+ Indian languages" },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background">
       {/* Hero Section */}
-      <div className="container mx-auto px-4 py-20">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
             <Sun className="w-4 h-4 text-primary animate-pulse" />
             <span className="text-sm font-medium text-primary">Solar-Powered • AI-Driven • Offline-First</span>
@@ -27,7 +35,21 @@ const Hero = ({ onGetStarted }: HeroProps) => {
             {t('heroSubtitle')}
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
+          {/* Core Features List */}
+          <div className="bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-6 max-w-2xl mx-auto">
+            <ul className="space-y-3 text-left">
+              {coreFeatures.map((feature, index) => (
+                <li key={index} className="flex items-center gap-3 text-foreground/90">
+                  <span className="flex-shrink-0 p-1.5 rounded-lg bg-primary/10 text-primary">
+                    {feature.icon}
+                  </span>
+                  <span className="text-sm md:text-base">{feature.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-4 pt-4">
             <Button 
               size="lg" 
               onClick={onGetStarted}
@@ -44,7 +66,7 @@ const Hero = ({ onGetStarted }: HeroProps) => {
         </div>
 
         {/* Features Grid */}
-        <div className="grid md:grid-cols-3 gap-6 mt-20 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-6 mt-16 max-w-5xl mx-auto">
           <FeatureCard
             icon={<Heart className="w-8 h-8" />}
             title={t('vitals')}
